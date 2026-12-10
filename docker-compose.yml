@@ -1,0 +1,82 @@
+# ComfyCraft server. Copy .env.example to .env and set CLIENT_DIR first.
+# The steps are in README.md.
+
+name: comfycraft
+
+x-comfy: &comfy
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: comfycraft-server
+  env_file: .env
+  volumes:
+    - ${DATA_DIR:-data}:/opt/comfy/data
+    - ./config:/opt/comfy/etc
+    - ./logs:/opt/comfy/logs
+    - ./import:/opt/comfy/import
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect"]
+      interval: 5s
+      retries: 60
+    stop_grace_period: 2m
+
+  # Builds the databases on the first run, then sets the realm address.
+  setup:
+    <<: *comfy
+    command: setup
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Makes the server's map data from your client. Run it once, by hand:
+  #   docker compose run --rm extract
+  extract:
+    <<: *comfy
+    command: extract
+    profiles: [extract]
+    volumes:
+      - ${DATA_DIR:-data}:/opt/comfy/data
+      - ${CLIENT_DIR:-./client}:/client:ro
+
+  realmd:
+    <<: *comfy
+    command: realmd
+    restart: unless-stopped
+    ports: ["3724:3724"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  # The world server's console: docker attach comfycraft-mangosd-1
+  # Leave it with Ctrl+P, then Ctrl+Q. Ctrl+C stops the world server.
+  mangosd:
+    <<: *comfy
+    command: mangosd
+    restart: unless-stopped
+    ports: ["8090:8090"]
+    stdin_open: true
+    tty: true
+    stop_grace_period: 2m
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  # The control page: import a character, make accounts.
+  # http://localhost:8091, on this computer only.
+  panel:
+    <<: *comfy
+    command: panel
+    restart: unless-stopped
+    ports: ["127.0.0.1:8091:8091"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+volumes:
+  db:
+  data:

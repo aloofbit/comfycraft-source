@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComfyCraft server</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f4ef; --card: #fffdf8; --ink: #2b2a26; --soft: #6d6a61; --line: #e3ded2; --ok: #2f7a43; --bad: #a3392f; --btn: #3d5a80; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d1c1a; --card: #262522; --ink: #ece8df; --soft: #a49f93; --line: #3a3833; --ok: #7cc48f; --bad: #e5877c; --btn: #5b7fae; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 20px; }
+  .note { color: var(--soft); margin: 0 0 14px; }
+  .world { margin: 0; color: var(--soft); }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+  .drop { display: block; border: 2px dashed var(--line); border-radius: 10px; padding: 28px 16px; text-align: center; color: var(--soft); cursor: pointer; }
+  .drop.over { border-color: var(--btn); color: var(--ink); }
+  .drop input { display: none; }
+  #who { font-weight: 600; margin: 16px 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--soft); }
+  label.check { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 8px; color: var(--ink); }
+  input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-width: 150px; }
+  input[type="checkbox"] { min-width: 0; }
+  button { font: inherit; color: #fff; background: var(--btn); border: 0; border-radius: 6px; padding: 8px 18px; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  .result { margin: 14px 0 0; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .85rem; color: var(--soft); font-weight: 500; }
+  td.chars div { white-space: nowrap; }
+  .none { color: var(--soft); }
+</style>
+</head>
+<body>
+<main>
+  <h1>ComfyCraft server</h1>
+  <p id="world" class="world">Checking the world server.</p>
+
+  <section>
+    <h2>Import</h2>
+    <p class="note">On the ComfyCraft website, open your account page and press Export beside the character. Then put the file here.</p>
+    <label id="drop" class="drop">
+      <input id="file" type="file" accept=".json,application/json">
+      <span id="drop-text">Drop the character file here, or click to choose it.</span>
+    </label>
+    <div id="preview" hidden>
+      <p id="who"></p>
+      <div class="row">
+        <label>Account <select id="account"></select></label>
+        <button id="import" type="button">Import</button>
+      </div>
+    </div>
+    <p id="import-result" class="result" hidden></p>
+  </section>
+
+  <section>
+    <h2>Accounts</h2>
+    <table>
+      <thead><tr><th>Account</th><th>Characters</th></tr></thead>
+      <tbody id="accounts"></tbody>
+    </table>
+    <form id="new-account" class="row" autocomplete="off">
+      <label>Name <input id="acc-name" maxlength="16" required></label>
+      <label>Password <input id="acc-pass" type="password" maxlength="16" required></label>
+      <label class="check"><input id="acc-gm" type="checkbox"> GM</label>
+      <button type="submit">Make account</button>
+    </form>
+    <p id="account-result" class="result" hidden></p>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

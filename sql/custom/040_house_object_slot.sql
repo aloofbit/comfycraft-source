@@ -1,4 +1,4 @@
--- 040 -- short per-house object numbers.
+-- 040 -- short per-house object numbers (tw_char).
 --
 -- `house_object.id` IS the gameobject guid, allocated from one global block
 -- starting at 8,000,000 (see CLAUDE.md, "house_object.id IS the gameobject

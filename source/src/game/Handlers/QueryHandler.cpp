@@ -259,7 +259,12 @@ void WorldSession::HandleGameObjectQueryOpcode(WorldPacket & recv_data)
         // It is also a no-op on anything authored: ObjectDisplayName tests for
         // a path first and returns the raw name untouched when it is not one,
         // which is the other half of the table.
-        std::string const display = HouseMgr::ObjectDisplayName(entryID);
+        //
+        // AN EMPTY NAME GOES OUT EMPTY. ObjectDisplayName answers "Something"
+        // for one, which suits a chat line, but /admin/objects writes an empty
+        // name on purpose: it is how a clickable object's tooltip is hidden
+        // (website/lib/gameobjects.js, TYPE_SIGN).
+        std::string const display = info->name.empty() ? std::string() : HouseMgr::ObjectDisplayName(entryID);
         char const* name = display.c_str();
 
         // A real localisation still wins. These paths only ever appear in the
